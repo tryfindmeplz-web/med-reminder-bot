@@ -1,9 +1,8 @@
-
 name: Telegram Medication Reminders
 
 on:
   schedule:
-    - cron: "0 4 * * 1-5"
+    - cron: "0 4 * * 1,2,4,5"
   workflow_dispatch:
 
 jobs:
@@ -31,20 +30,19 @@ jobs:
               4: "🔔 Напоминание на сегодня:\nAnastrozole — 0,5 мг"
           }
 
-          message = schedule.get(day)
-          if message:
-              token = os.environ["BOT_TOKEN"]
-              chat_id = os.environ["CHAT_ID"]
-              url = f"https://api.telegram.org/bot{token}/sendMessage"
-              data = json.dumps({
-                  "chat_id": chat_id,
-                  "text": message
-              }).encode()
+          message = schedule.get(day, "✅ Проверка: бот работает")
+          token = os.environ["BOT_TOKEN"].strip()
+          chat_id = os.environ["CHAT_ID"].strip()
+          url = f"https://api.telegram.org/bot{token}/sendMessage"
+          data = json.dumps({
+              "chat_id": chat_id,
+              "text": message
+          }).encode()
 
-              req = urllib.request.Request(
-                  url, data=data,
-                  headers={"Content-Type": "application/json"}
-              )
-              urllib.request.urlopen(req, timeout=20)
-              print("Reminder sent")
+          req = urllib.request.Request(
+              url, data=data,
+              headers={"Content-Type": "application/json"}
+          )
+          urllib.request.urlopen(req, timeout=20)
+          print("Reminder sent")
           PY
