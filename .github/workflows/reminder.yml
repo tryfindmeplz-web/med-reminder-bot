@@ -1,0 +1,50 @@
+
+name: Telegram Medication Reminders
+
+on:
+  schedule:
+    - cron: "0 4 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram reminder
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          now = datetime.now(timezone.utc) + timedelta(hours=5)
+          day = now.weekday()
+
+          schedule = {
+              0: "🔔 Напоминание на сегодня:\nAnastrozole — 0,5 мг",
+              1: "🔔 Напоминание на сегодня:\nTest E — 300 мг\nHCG — 1000 МЕ",
+              3: "🔔 Напоминание на сегодня:\nTirzepatide — проверь назначенную дозу",
+              4: "🔔 Напоминание на сегодня:\nAnastrozole — 0,5 мг"
+          }
+
+          message = schedule.get(day)
+          if message:
+              token = os.environ["BOT_TOKEN"]
+              chat_id = os.environ["CHAT_ID"]
+              url = f"https://api.telegram.org/bot{token}/sendMessage"
+              data = json.dumps({
+                  "chat_id": chat_id,
+                  "text": message
+              }).encode()
+
+              req = urllib.request.Request(
+                  url, data=data,
+                  headers={"Content-Type": "application/json"}
+              )
+              urllib.request.urlopen(req, timeout=20)
+              print("Reminder sent")
+          PY
