@@ -34,14 +34,14 @@ jobs:
           message = schedule.get(day, "✅ Проверка: бот работает")
           token = os.environ["BOT_TOKEN"].strip()
           chat_id = os.environ["CHAT_ID"].strip()
-          url = f"https://api.telegram.org/bot{token}/sendMessage"
+          api = f"https://api.telegram.org/bot{token}/"
           data = json.dumps({
               "chat_id": chat_id,
               "text": message
           }).encode()
 
           req = urllib.request.Request(
-              url, data=data,
+              api + "sendMessage", data=data,
               headers={"Content-Type": "application/json"}
           )
           try:
@@ -49,6 +49,8 @@ jobs:
               print("Reminder sent")
           except urllib.error.HTTPError as e:
               print("ОТВЕТ TELEGRAM:", e.read().decode())
-              print("CHAT_ID состоит только из цифр:", chat_id.isdigit())
+              updates = json.load(urllib.request.urlopen(api + "getUpdates", timeout=20))
+              ids = {u["message"]["chat"]["id"] for u in updates["result"] if "message" in u}
+              print("ВАШ НОМЕР:", ids or "не найден, напишите боту ещё раз")
               raise SystemExit(1)
           PY
