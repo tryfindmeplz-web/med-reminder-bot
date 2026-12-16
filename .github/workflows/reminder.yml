@@ -18,6 +18,7 @@ jobs:
           import os
           import json
           import urllib.request
+          import urllib.error
           from datetime import datetime, timezone, timedelta
 
           now = datetime.now(timezone.utc) + timedelta(hours=5)
@@ -43,6 +44,11 @@ jobs:
               url, data=data,
               headers={"Content-Type": "application/json"}
           )
-          urllib.request.urlopen(req, timeout=20)
-          print("Reminder sent")
+          try:
+              urllib.request.urlopen(req, timeout=20)
+              print("Reminder sent")
+          except urllib.error.HTTPError as e:
+              print("ОТВЕТ TELEGRAM:", e.read().decode())
+              print("CHAT_ID состоит только из цифр:", chat_id.isdigit())
+              raise SystemExit(1)
           PY
